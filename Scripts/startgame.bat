@@ -1,5 +1,5 @@
 cd ../
-pip install websockets pygame
+pip install -r requirement.txt
 :a
 python main.py
 goto a
