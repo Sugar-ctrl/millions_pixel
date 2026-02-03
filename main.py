@@ -9,7 +9,7 @@ UI：
 大方块：碰到己方像素无反应，碰到其他像素则扣血并转为己方像素；碰到己方小球加血，碰到敌方小球扣血
 家：碰到敌方大方块则随机将双方扣血，碰到敌方子弹则扣一滴血
 '''
-from math import *
+from math import log2, sqrt
 import random
 from pgz.my_pgzero import *
 import numpy as np
@@ -32,7 +32,7 @@ def ez_num(num:int) -> str:
     elif abs(num) < 100000000000:
         return str(num//10000000/10) + '亿'
     else:
-        return ez_num(num/100000000) + '亿'
+        return ez_num(num//100000000) + '亿'
 
 gamesize = 500
 blocks = np.zeros((gamesize, gamesize), dtype=np.uint8)
@@ -166,11 +166,11 @@ class Square(Actor):
         if self.num <= 0:
             self.kill()
         try:
-            self.rect.width = self.rect.height = log2(sqrt(self.num))*10+10
+            self.rect.width = self.rect.height = int(log2(sqrt(self.num))*10+10)
         except ValueError as e:
             print(self.num, e)
-        self.rect.centerx += self.addx
-        self.rect.centery += self.addy
+        self.rect.centerx += int(self.addx)
+        self.rect.centery += int(self.addy)
         if self.rect.left < 0:
             self.rect.left = 0
             self.addx = -self.addx
@@ -238,7 +238,7 @@ class Mkrand(Actor):
         global towers, holepos, gamesize, tickcnt
 
         if self.rect.colliderect(pygame.Rect(0, gamesize/3*2-25, 300, 25)):
-            self.rect.centery = gamesize/3*2+50
+            self.rect.centery = int(gamesize/3*2+50)
             self.rect.centerx = holepos*50+25
         if self.rect.colliderect(pygame.Rect(0, gamesize/3*2+100, 300, 25)):
             holeidx = (self.rect.centerx-25) // 50 
@@ -251,19 +251,19 @@ class Mkrand(Actor):
                 self.num *= 3
             if self.num > 100:
                 if holeidx == 3:
-                    towers[self.coloridx-1].health += self.num
+                    towers[self.coloridx-1].health += int(self.num)
                     self.num = 1
                     if towers[self.coloridx-1].health > 10000000:
                         self.num = towers[self.coloridx-1].health-10000000
                         towers[self.coloridx-1].health = 10000000
                 if holeidx == 4:
-                    towers[self.coloridx-1].bullet += self.num
+                    towers[self.coloridx-1].bullet += int(self.num)
                     self.num = 1
                     if towers[self.coloridx-1].bullet > 10000000:
                         self.num = towers[self.coloridx-1].bullet-10000000
                         towers[self.coloridx-1].bullet = 10000000
                 if holeidx == 5:
-                    Square(self.coloridx, self.num)
+                    Square(self.coloridx, int(self.num))
                     self.num = 1
             else:
                 self.num *= random.randint(2,10)
@@ -281,7 +281,7 @@ class Mkrand(Actor):
     
     def draw(self, surface):
         pygame.draw.circle(surface, colormap[self.coloridx], (self.rect.centerx+gamesize, self.rect.centery), 10)
-        draw_text(ez_num(self.num), self.rect.centerx+gamesize, self.rect.centery-20, 20, (255, 255, 255), surface=surface)
+        draw_text(ez_num(int(self.num)), self.rect.centerx+gamesize, self.rect.centery-20, 20, (255, 255, 255), surface=surface)
 
 
 def make_bullet(coloridx:int=1):
@@ -323,12 +323,12 @@ def init():
 
     for i in range(6):
         pygame.draw.aaline(randsurface, (255, 255, 255), (i*50, gamesize/3*2), (i*50, gamesize/3*2+100))
-    draw_text('*1.5', 25, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
-    draw_text('*2', 75, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
-    draw_text('*3', 125, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
-    draw_text('加血', 175, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
-    draw_text('子弹', 225, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
-    draw_text('方块', 275, gamesize/3*2+25, 20, (255, 255, 255), surface=randsurface)
+    draw_text('*1.5', 25, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
+    draw_text('*2', 75, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
+    draw_text('*3', 125, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
+    draw_text('加血', 175, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
+    draw_text('子弹', 225, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
+    draw_text('方块', 275, int(gamesize/3*2+25), 20, (255, 255, 255), surface=randsurface)
     pygame.draw.rect(randsurface, (0, 0, 255), pygame.Rect(0, gamesize/3*2-25, 300, 25))
     pygame.draw.rect(randsurface, (0, 255, 0), pygame.Rect(0, gamesize/3*2+100, 300, 25))
 
@@ -361,7 +361,7 @@ def update():
     if np.sum(blocks != blocks[100, 100]) / np.size(blocks) < 0.05 and blocks[100, 100] != 0 and filled == -1:
         filled = tickcnt
         # logger
-        print(blocks, blocks[10, 10], np.sum(blocks != blocks[10, 10]) / np.size(blocks), np.size(blocks), filled, running)
+        print(blocks, blocks[100, 100], np.sum(blocks != blocks[10, 10]) / np.size(blocks), np.size(blocks), filled, running)
     if tickcnt - filled > 15*20 and filled != -1:
         close()
 
