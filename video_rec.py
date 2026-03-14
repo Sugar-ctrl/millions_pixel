@@ -5,11 +5,11 @@ from pathlib import Path
 import os
 
 class VideoExporter:
-    def __init__(self, output_path="output.mp4", fps=30):
+    def __init__(self, output_path="output.mp4", fps=30, screen_size=(800,500)):
         self.frames = []
         self.output_path = output_path
         self.fps = fps
-        self.frame_size = (800,500)  # 用于校验后续帧尺寸是否一致
+        self.frame_size = screen_size
         # 初始化视频写入器
         self.fourcc = cv2.VideoWriter_fourcc(*'mp4v')  # 编码格式
         self.writer = cv2.VideoWriter(
@@ -19,7 +19,7 @@ class VideoExporter:
             self.frame_size
         )
 
-    def add_frame(self, surface: pygame.Surface):
+    def add_frame(self, surface: pygame.Surface, others): # others没用，为了兼容
         """添加 Pygame Surface 到帧列表"""
         # 转换为 OpenCV 兼容的格式
         frame = pygame.surfarray.array3d(surface)  # 获取三维数组 (width, height, 3)

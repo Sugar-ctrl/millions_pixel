@@ -36,7 +36,7 @@ def ez_num(num:int) -> str:
 
 gamesize = 500
 blocks = np.zeros((gamesize, gamesize), dtype=np.uint8)
-colormap = [(0, 0, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255), (255, 255, 0)]
+colormap = [(0, 0, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255), (200, 200, 0)]
 SCREENSIZE = (gamesize+50*6, gamesize)
 origin_area_l = 150
 
@@ -70,7 +70,8 @@ class Tower(Actor):
         self.rotate += 1
         bulletcnt = len(busy_bullet)
         for i in range(10):
-            if self.bullet > 0 and random.random() > (bulletcnt-500)/500 and random.random() > (30-real_fps)/20: # 根据场上子弹数与当前帧数限制发射
+            # if self.bullet > 0 and random.random() > (bulletcnt-500)/500 and random.random() > (30-real_fps)/20: # 根据场上子弹数与当前帧数限制发射
+            if self.bullet > 0 and random.random() > (bulletcnt-500)/500: # 关闭锁帧
                 make_bullet(self.coloridx)
                 self.bullet -= 1
         
@@ -215,14 +216,26 @@ class Square(Actor):
                 if self.num <= 0:
                     self.kill()
                     break
-                damage = random.randint(self.num//2, self.num)
+                if i.num <= 0:
+                    i.kill()
+                    continue
+                damage = random.randint((smaller:=min(self.num, i.num))//2, smaller*3//2)
                 i.num -= damage
                 self.num -= damage
+                if i.num <= 0:
+                    i.kill()
+                if self.num <= 0:
+                    self.kill()
+                    break
 
     def draw(self, surface):
         pygame.draw.rect(surface, colormap[self.coloridx], self.rect)
         pygame.draw.rect(surface, (255,255,255), self.rect, 1)
         draw_text(ez_num(self.num), self.rect.centerx, self.rect.centery, 20, surface=surface)
+        # region 水印
+        if self.num >= 1*10**8:
+            draw_text('仅在dy号ftpy666发布', self.rect.centerx, self.rect.centery+20, 15, surface=surface)
+        # endregion
 
 class Mkrand(Actor):
     def __init__(self, coloridx:int=1):
@@ -411,7 +424,9 @@ def getevent(event:pygame.event.Event):
     
 init()
 starttime = time.time()
-import live
-recorder = live.Live()
+# import live
+# recorder = live.Live()
+import video_rec
+recorder = video_rec.VideoExporter('output.mp4', screen_size=SCREENSIZE)
 go(draw=draw, update=update, screensize=SCREENSIZE, getevent=getevent)
-recorder.close()
+# recorder.close()
