@@ -36,7 +36,18 @@ def ez_num(num:int) -> str:
 
 gamesize = 500
 blocks = np.zeros((gamesize, gamesize), dtype=np.uint8)
-colormap = [(0, 0, 0), (255, 0, 0), (0, 255, 0), (0, 0, 255), (200, 200, 0)]
+def create_hsl_color(hue, saturation=50, lightness=50, alpha=100):
+    color = pygame.Color(0)
+    color.hsla = (hue, saturation, lightness, alpha)
+    return color
+
+colormap = [
+    pygame.Color(0, 0, 0),
+    create_hsl_color(0),
+    create_hsl_color(90),
+    create_hsl_color(180),
+    create_hsl_color(270)
+]
 SCREENSIZE = (gamesize+50*6, gamesize)
 origin_area_l = 150
 
@@ -61,7 +72,7 @@ class Tower(Actor):
     def __init__(self, coloridx:int=1, pos:Tuple[int, int]=(49, 49)):
         super().__init__('tower.png', (255, 255, 255))
         self.rect.center = pos
-        self.health = 100
+        self.health = 10_0000
         self.bullet = 0
         self.coloridx = coloridx
     def update(self):
@@ -429,4 +440,4 @@ starttime = time.time()
 import video_rec
 recorder = video_rec.VideoExporter('output.mp4', screen_size=SCREENSIZE)
 go(draw=draw, update=update, screensize=SCREENSIZE, getevent=getevent)
-# recorder.close()
+recorder.close()
