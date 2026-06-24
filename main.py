@@ -99,11 +99,11 @@ class Tower(Actor):
             self.kill()
 
     @property
-    def health(self):
+    def health(self) -> int:
         return self._health
 
     @health.setter
-    def health(self, value):
+    def health(self, value: int):
         if value >= 1:
             self._health = value
         elif self._health > 1:
@@ -172,6 +172,7 @@ class Bullet(Actor):
                 self.free()
 
             for i in pygame.sprite.spritecollide(self, sprite_groups.get(Square, pygame.sprite.Group()), False):
+                assert isinstance(i, Square)
                 if i.coloridx == self.coloridx:
                     i.num += 1 + towers[self.coloridx-1].bullet//1000
                     towers[self.coloridx -
@@ -228,7 +229,7 @@ class Square(Actor):
             self.addy = -self.addy
 
         for i in pygame.sprite.spritecollide(self, sprite_groups[Tower], False):
-            i: Tower
+            assert isinstance(i, Tower)
             if i.coloridx != self.coloridx:
                 if self.num <= 0:
                     self.kill()
